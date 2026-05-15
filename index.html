@@ -1,0 +1,122 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adam Keyes | Front-End Developer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="cursor"></div>
+  <div class="cursor-ring"></div>
+  <div class="page-shell">
+    <main class="hero reveal">
+      <div class="hero-copy">
+        <span class="eyebrow">Front-End Developer</span>
+        <h1>
+          Nice to meet you!<br>
+          I’m <span>Adam Keyes</span>.
+        </h1>
+        <p class="hero-text">
+          I build polished user interfaces with modern interactions, performance-first code, and accessible design for ambitious digital brands.
+        </p>
+        <div class="hero-actions">
+          <a class="button contact-btn" href="#contact">Contact Me</a>
+          <span class="hero-hint">Available for freelance & full-time work.</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="portrait-card">
+          <div class="portrait-glow"></div>
+          <div class="portrait-shell">
+            <div class="portrait-image"></div>
+            <div class="portrait-frame"></div>
+          </div>
+          <div class="portrait-decoration portrait-decoration-top"></div>
+          <div class="portrait-decoration portrait-decoration-bottom"></div>
+        </div>
+        <div class="social-panel">
+          <a class="social-pill" href="#">GitHub</a>
+          <a class="social-pill" href="#">LinkedIn</a>
+          <a class="social-pill" href="#">Twitter</a>
+        </div>
+      </div>
+    </main>
+
+    <section class="skills reveal" id="skills">
+      <div class="section-header">
+        <span class="section-label">Skills & Experience</span>
+        <h2>Premium front-end toolkit</h2>
+      </div>
+      <div class="skills-grid">
+        <article class="skill-card">
+          <h3>HTML</h3>
+          <p>7 years of building semantic, scalable markup.</p>
+        </article>
+        <article class="skill-card">
+          <h3>CSS</h3>
+          <p>7 years of crafting responsive layouts, animations, and modern UI systems.</p>
+        </article>
+        <article class="skill-card">
+          <h3>JavaScript</h3>
+          <p>6 years of interactive front-end logic, animations, and DOM performance.</p>
+        </article>
+        <article class="skill-card">
+          <h3>Accessibility</h3>
+          <p>5 years of inclusive design, keyboard-first patterns, and WCAG best practices.</p>
+        </article>
+        <article class="skill-card">
+          <h3>React</h3>
+          <p>5 years of component-driven interfaces and stateful user experiences.</p>
+        </article>
+        <article class="skill-card">
+          <h3>Sass</h3>
+          <p>5 years of modular styling, design systems, and refined CSS architecture.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer reveal" id="contact">
+      <div class="footer-copy">
+        <p>Ready to launch a striking digital brand with a refined front-end experience?</p>
+        <a class="button contact-btn" href="mailto:adam@example.com">Email Adam</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const cursor = document.querySelector('.cursor');
+    const ring = document.querySelector('.cursor-ring');
+    const interactive = document.querySelectorAll('.button, .social-pill');
+
+    document.addEventListener('mousemove', (event) => {
+      const { clientX: x, clientY: y } = event;
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      ring.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
+
+    interactive.forEach((item) => {
+      item.addEventListener('mouseenter', () => {
+        cursor.classList.add('cursor-active');
+        ring.classList.add('cursor-active');
+      });
+      item.addEventListener('mouseleave', () => {
+        cursor.classList.remove('cursor-active');
+        ring.classList.remove('cursor-active');
+      });
+    });
+
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.18 });
+
+    reveals.forEach((section) => observer.observe(section));
+  </script>
+</body>
+</html>

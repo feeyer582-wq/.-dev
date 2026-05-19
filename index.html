@@ -1,122 +1,1555 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Adam Keyes | Front-End Developer</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>구미호뎐 — Tale of the Nine Tailed</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Serif+Display:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;200;300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #fdf8f0;
+  --warm-white: #fff9f2;
+  --parchment: #f5ead8;
+  --parchment2: #ede0c8;
+  --gold: #b8860b;
+  --gold2: #d4a017;
+  --gold-light: #f0c040;
+  --red: #8b1a1a;
+  --red2: #a52020;
+  --fox: #c17f24;
+  --ink: #1a1208;
+  --ink2: #2d2010;
+  --muted: #7a6040;
+  --muted2: #9a7a50;
+  --border: rgba(184,134,11,0.25);
+  --border2: rgba(184,134,11,0.12);
+  --shadow: rgba(100,60,0,0.15);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Cormorant Garamond', serif;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ─── NOISE TEXTURE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.4;
+}
+
+/* ─── TTS FLOATING BAR ─── */
+#tts-bar {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.8rem;
+}
+
+.tts-main-btn {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--fox));
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  box-shadow: 0 4px 20px rgba(184,134,11,0.4), 0 2px 8px rgba(0,0,0,0.1);
+  transition: all 0.3s;
+  position: relative;
+}
+.tts-main-btn:hover { transform: scale(1.1); box-shadow: 0 6px 30px rgba(184,134,11,0.6); }
+.tts-main-btn.speaking { animation: pulse-gold 1.5s ease-in-out infinite; }
+@keyframes pulse-gold {
+  0%,100% { box-shadow: 0 4px 20px rgba(184,134,11,0.4); }
+  50% { box-shadow: 0 4px 40px rgba(184,134,11,0.8), 0 0 0 8px rgba(184,134,11,0.15); }
+}
+
+.tts-panel {
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.2rem 1.5rem;
+  min-width: 260px;
+  box-shadow: 0 8px 40px var(--shadow);
+  display: none;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.tts-panel.open { display: flex; animation: slideUp 0.3s ease; }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tts-title {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.tts-section-select {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+}
+.tts-section-select:focus { border-color: var(--gold); }
+
+.tts-controls {
+  display: flex; gap: 0.5rem;
+}
+.tts-btn {
+  flex: 1;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--parchment);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--ink2);
+}
+.tts-btn:hover { background: var(--parchment2); border-color: var(--gold); }
+.tts-btn.active { background: var(--gold); color: #fff; border-color: var(--gold); }
+
+.tts-speed {
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.tts-speed label {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tts-speed input[type=range] {
+  flex: 1;
+  accent-color: var(--gold);
+}
+
+.tts-progress {
+  height: 3px;
+  background: var(--parchment2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.tts-progress-bar {
+  height: 100%;
+  background: linear-gradient(to right, var(--gold), var(--fox));
+  width: 0%;
+  transition: width 0.3s;
+  border-radius: 2px;
+}
+
+.tts-current-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+  max-height: 50px;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+/* ─── READ ALOUD BUTTONS (inline) ─── */
+.read-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--warm-white);
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 1rem;
+}
+.read-btn:hover { background: var(--parchment); border-color: var(--gold); color: var(--gold); }
+.read-btn.reading { background: var(--gold); color: white; border-color: var(--gold); }
+.read-btn svg { width: 14px; height: 14px; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(253,248,240,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 4rem;
+  transition: box-shadow 0.3s;
+}
+nav.scrolled { box-shadow: 0 4px 30px var(--shadow); }
+
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+}
+.nav-logo em { color: var(--gold); font-style: italic; }
+
+.nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+.nav-links a {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--gold); }
+
+.nav-tts-btn {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 1.2rem;
+  background: linear-gradient(135deg, var(--gold), var(--fox));
+  border: none;
+  border-radius: 20px;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 12px rgba(184,134,11,0.3);
+}
+.nav-tts-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(184,134,11,0.5); }
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-top: 5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5rem 4rem 5rem 6rem;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-tag {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.hero-tag::before {
+  content: '';
+  width: 40px; height: 1px;
+  background: var(--gold);
+}
+
+.hero-korean {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  color: var(--muted2);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.1em;
+}
+
+h1.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 5vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.0;
+  color: var(--ink);
+  margin-bottom: 0.3em;
+}
+h1.hero-title .nine { color: var(--gold); }
+h1.hero-title .tailed {
+  color: var(--red);
+  font-style: italic;
+}
+
+.hero-sub {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  margin-bottom: 2.5rem;
+}
+
+.hero-divider {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 2rem;
+}
+.hero-divider::before, .hero-divider::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+}
+.hero-divider span {
+  font-size: 1.2rem; color: var(--gold); opacity: 0.6;
+}
+
+.hero-desc {
+  font-size: 1.2rem;
+  line-height: 1.9;
+  color: var(--muted);
+  max-width: 480px;
+  margin-bottom: 3rem;
+}
+
+.hero-btns {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+}
+.btn-primary {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 1rem 2.5rem;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s;
+  display: inline-block;
+}
+.btn-primary:hover { background: var(--red); }
+.btn-outline {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 1rem 2.5rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s;
+  display: inline-block;
+}
+.btn-outline:hover { background: var(--parchment); border-color: var(--gold); color: var(--gold); }
+
+.hero-stats {
+  display: flex; gap: 2.5rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border2);
+}
+.hstat { text-align: center; }
+.hstat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gold);
+  display: block;
+}
+.hstat-lbl {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted2);
+}
+
+/* Hero Right - Visual */
+.hero-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  overflow: hidden;
+}
+
+.hero-bg-pattern {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 80% at 50% 50%, var(--parchment) 0%, var(--cream) 100%);
+}
+
+.fox-illustration {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 500px;
+}
+
+.fox-circle {
+  width: 380px; height: 380px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--parchment) 0%, var(--parchment2) 100%);
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  margin: 0 auto;
+  box-shadow:
+    0 20px 60px var(--shadow),
+    inset 0 2px 4px rgba(255,255,255,0.8);
+  animation: floatCircle 5s ease-in-out infinite;
+}
+@keyframes floatCircle {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.fox-emoji-big { font-size: 8rem; animation: foxSway 4s ease-in-out infinite; }
+@keyframes foxSway {
+  0%,100% { transform: rotate(-5deg) scale(1); }
+  50% { transform: rotate(5deg) scale(1.05); }
+}
+
+.tails-deco {
+  position: absolute;
+  font-size: 3rem;
+  opacity: 0.15;
+  animation: tailFloat 6s ease-in-out infinite;
+}
+.t1 { top: 10%; right: 5%; animation-delay: 0s; }
+.t2 { bottom: 15%; left: 5%; animation-delay: 2s; }
+.t3 { top: 40%; right: 0%; animation-delay: 4s; font-size: 2rem; }
+@keyframes tailFloat {
+  0%,100% { transform: translateY(0) rotate(-10deg); opacity: 0.15; }
+  50% { transform: translateY(-15px) rotate(10deg); opacity: 0.25; }
+}
+
+.hero-badge {
+  position: absolute;
+  bottom: 2rem; right: 2rem;
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 4px 20px var(--shadow);
+}
+.badge-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gold);
+  display: block;
+  line-height: 1;
+}
+.badge-txt {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted2);
+}
+
+/* ─── SECTIONS ─── */
+.section-wrap { max-width: 1200px; margin: 0 auto; }
+
+section {
+  padding: 6rem 4rem;
+  position: relative;
+}
+
+.sec-label {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+.sec-label::before { content: ''; width: 30px; height: 1px; background: var(--gold); }
+
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: 0.3em;
+}
+.sec-title em { color: var(--red); }
+
+/* ─── SYNOPSIS ─── */
+#synopsis { background: var(--warm-white); border-top: 1px solid var(--border2); }
+.synopsis-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 5rem;
+  align-items: start;
+  margin-top: 3rem;
+}
+.syn-text p {
+  font-size: 1.15rem;
+  line-height: 2;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+.syn-text p strong { color: var(--fox); font-weight: 600; }
+
+.syn-quote {
+  border-left: 3px solid var(--gold);
+  padding: 1.5rem 2rem;
+  background: var(--parchment);
+  margin: 2rem 0;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--ink2);
+  line-height: 1.8;
+}
+
+.info-card {
+  background: var(--parchment);
+  border: 1px solid var(--border);
+  padding: 2.5rem;
+}
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border2);
+  gap: 1rem;
+}
+.info-row:last-child { border-bottom: none; }
+.info-key {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.info-val {
+  font-size: 0.95rem;
+  color: var(--ink2);
+  text-align: right;
+}
+.info-val.gold { color: var(--gold); font-weight: 600; font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+
+/* ─── CHARACTERS ─── */
+#characters { background: var(--cream); }
+.chars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 3rem;
+}
+.char-card {
+  background: var(--warm-white);
+  border: 1px solid var(--border2);
+  padding: 2.5rem 2rem;
+  position: relative;
+  transition: all 0.4s;
+  overflow: hidden;
+}
+.char-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(to right, var(--gold), var(--fox));
+  transform: scaleX(0);
+  transition: transform 0.4s;
+  transform-origin: left;
+}
+.char-card:hover { box-shadow: 0 8px 40px var(--shadow); transform: translateY(-4px); }
+.char-card:hover::after { transform: scaleX(1); }
+
+.char-icon-wrap {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: var(--parchment);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  margin-bottom: 1.5rem;
+}
+.char-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+}
+.char-actor {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+.char-desc {
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.char-badge {
+  display: inline-block;
+  margin-top: 1.2rem;
+  padding: 0.25rem 0.8rem;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+.badge-hero { background: rgba(184,134,11,0.12); color: var(--gold); }
+.badge-love { background: rgba(70,130,180,0.1); color: steelblue; }
+.badge-anti { background: rgba(139,26,26,0.1); color: var(--red); }
+
+/* ─── SEASONS ─── */
+#seasons { background: var(--parchment); border-top: 1px solid var(--border2); border-bottom: 1px solid var(--border2); }
+.seasons-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  margin-top: 3rem;
+}
+.season-card {
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  padding: 3rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+.season-card:hover { box-shadow: 0 12px 50px var(--shadow); }
+.season-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 7rem;
+  font-weight: 900;
+  color: rgba(184,134,11,0.07);
+  position: absolute;
+  top: -1rem; right: 1.5rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.season-badge {
+  display: inline-block;
+  padding: 0.3rem 1rem;
+  background: var(--gold);
+  color: white;
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.season-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.3rem;
+  line-height: 1.3;
+}
+.season-year {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  margin-bottom: 1.5rem;
+}
+.season-desc {
+  font-size: 1rem;
+  line-height: 2;
+  color: var(--muted);
+}
+.season-meta {
+  display: flex; gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border2);
+}
+.s-meta-item {
+  display: flex; flex-direction: column; gap: 0.2rem;
+}
+.s-meta-key {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted2);
+}
+.s-meta-val {
+  font-size: 0.95rem;
+  color: var(--ink2);
+}
+
+/* ─── MYTHOLOGY ─── */
+#mythology { background: var(--cream); }
+.myth-intro {
+  font-size: 1.15rem;
+  line-height: 2;
+  color: var(--muted);
+  max-width: 700px;
+  margin-bottom: 3rem;
+}
+.myth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  background: var(--border2);
+  border: 2px solid var(--border2);
+}
+.myth-item {
+  background: var(--warm-white);
+  padding: 2.5rem;
+  transition: background 0.3s;
+}
+.myth-item:hover { background: var(--parchment); }
+.myth-icon {
+  font-size: 2.2rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+.myth-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.8rem;
+}
+.myth-text {
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+/* ─── WATCH ─── */
+#watch { background: var(--ink); color: var(--cream); text-align: center; }
+#watch .sec-label { color: var(--gold-light); justify-content: center; }
+#watch .sec-label::before { background: var(--gold-light); }
+#watch .sec-title { color: var(--cream); }
+#watch .sec-title em { color: var(--gold-light); }
+.watch-sub {
+  font-size: 1.1rem;
+  color: rgba(253,248,240,0.6);
+  margin: 1rem 0 3rem;
+}
+.platforms-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.platform-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 2rem 1.5rem;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.platform-card:hover {
+  background: rgba(184,134,11,0.15);
+  border-color: var(--gold);
+  transform: translateY(-4px);
+}
+.platform-icon { font-size: 2.5rem; display: block; margin-bottom: 0.8rem; }
+.platform-name {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(253,248,240,0.7);
+}
+
+/* ─── FULL TEXT READER ─── */
+#reader {
+  background: var(--parchment);
+  border-top: 1px solid var(--border2);
+}
+.reader-inner { max-width: 820px; margin: 0 auto; }
+.reader-content {
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  padding: 4rem;
+  font-size: 1.15rem;
+  line-height: 2.1;
+  color: var(--ink2);
+  position: relative;
+}
+.reader-content h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin: 2rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border2);
+}
+.reader-content h3:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+.reader-content p { margin-bottom: 1.2rem; }
+.reader-content strong { color: var(--fox); font-weight: 600; }
+
+.reader-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.5rem;
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.reader-toolbar span {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted2);
+}
+.font-btn {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--cream);
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-family: 'Josefin Sans', sans-serif;
+  color: var(--ink2);
+  transition: all 0.2s;
+}
+.font-btn:hover, .font-btn.active { background: var(--gold); color: white; border-color: var(--gold); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: #0f0c06;
+  padding: 3rem 4rem;
+  text-align: center;
+  border-top: 1px solid rgba(184,134,11,0.2);
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-style: italic;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+.footer-note {
+  font-family: 'Josefin Sans', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(184,134,11,0.3);
+}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.9s ease, transform 0.9s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ─── HIGHLIGHT WHILE READING ─── */
+.tts-highlight {
+  background: rgba(184,134,11,0.15);
+  border-radius: 3px;
+  transition: background 0.3s;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  #hero { grid-template-columns: 1fr; }
+  .hero-left { padding: 6rem 2rem 3rem; }
+  .hero-right { padding: 2rem; min-height: 350px; }
+  .fox-circle { width: 260px; height: 260px; }
+  .fox-emoji-big { font-size: 5rem; }
+  section { padding: 4rem 1.5rem; }
+  .synopsis-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .chars-grid { grid-template-columns: 1fr; }
+  .seasons-layout { grid-template-columns: 1fr; }
+  .myth-grid { grid-template-columns: 1fr; }
+  .platforms-grid { grid-template-columns: repeat(2, 1fr); }
+  .reader-content { padding: 2rem; }
+  #tts-bar { bottom: 1rem; right: 1rem; }
+  .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+}
+</style>
 </head>
 <body>
-  <div class="cursor"></div>
-  <div class="cursor-ring"></div>
-  <div class="page-shell">
-    <main class="hero reveal">
-      <div class="hero-copy">
-        <span class="eyebrow">Front-End Developer</span>
-        <h1>
-          Nice to meet you!<br>
-          I’m <span>Adam Keyes</span>.
-        </h1>
-        <p class="hero-text">
-          I build polished user interfaces with modern interactions, performance-first code, and accessible design for ambitious digital brands.
-        </p>
-        <div class="hero-actions">
-          <a class="button contact-btn" href="#contact">Contact Me</a>
-          <span class="hero-hint">Available for freelance & full-time work.</span>
-        </div>
-      </div>
-      <div class="hero-visual">
-        <div class="portrait-card">
-          <div class="portrait-glow"></div>
-          <div class="portrait-shell">
-            <div class="portrait-image"></div>
-            <div class="portrait-frame"></div>
-          </div>
-          <div class="portrait-decoration portrait-decoration-top"></div>
-          <div class="portrait-decoration portrait-decoration-bottom"></div>
-        </div>
-        <div class="social-panel">
-          <a class="social-pill" href="#">GitHub</a>
-          <a class="social-pill" href="#">LinkedIn</a>
-          <a class="social-pill" href="#">Twitter</a>
-        </div>
-      </div>
-    </main>
 
-    <section class="skills reveal" id="skills">
-      <div class="section-header">
-        <span class="section-label">Skills & Experience</span>
-        <h2>Premium front-end toolkit</h2>
-      </div>
-      <div class="skills-grid">
-        <article class="skill-card">
-          <h3>HTML</h3>
-          <p>7 years of building semantic, scalable markup.</p>
-        </article>
-        <article class="skill-card">
-          <h3>CSS</h3>
-          <p>7 years of crafting responsive layouts, animations, and modern UI systems.</p>
-        </article>
-        <article class="skill-card">
-          <h3>JavaScript</h3>
-          <p>6 years of interactive front-end logic, animations, and DOM performance.</p>
-        </article>
-        <article class="skill-card">
-          <h3>Accessibility</h3>
-          <p>5 years of inclusive design, keyboard-first patterns, and WCAG best practices.</p>
-        </article>
-        <article class="skill-card">
-          <h3>React</h3>
-          <p>5 years of component-driven interfaces and stateful user experiences.</p>
-        </article>
-        <article class="skill-card">
-          <h3>Sass</h3>
-          <p>5 years of modular styling, design systems, and refined CSS architecture.</p>
-        </article>
-      </div>
-    </section>
+<!-- ═══ FLOATING TTS BAR ═══ -->
+<div id="tts-bar">
+  <div class="tts-panel" id="ttsPanel">
+    <div class="tts-title">🔊 Ovoz bilan o'qish</div>
+    <select class="tts-section-select" id="ttsSectionSelect">
+      <option value="all">— Barcha matn —</option>
+      <option value="synopsis">Syujet</option>
+      <option value="characters">Qahramonlar</option>
+      <option value="seasons">Mavsumlar</option>
+      <option value="mythology">Gumiho afsonasi</option>
+      <option value="fulltext">To'liq matn (o'qish)</option>
+    </select>
+    <div class="tts-controls">
+      <button class="tts-btn" id="ttsPlayBtn" onclick="ttsPlay()">▶ O'qi</button>
+      <button class="tts-btn" id="ttsPauseBtn" onclick="ttsPause()">⏸ To'xtat</button>
+      <button class="tts-btn" onclick="ttsStop()">⏹ Bekor</button>
+    </div>
+    <div class="tts-speed">
+      <label>Tezlik</label>
+      <input type="range" id="ttsSpeed" min="0.5" max="1.8" step="0.1" value="0.9">
+      <span id="ttsSpeedLabel" style="font-family:'Josefin Sans',sans-serif;font-size:0.7rem;color:var(--muted);min-width:2.5rem;">0.9×</span>
+    </div>
+    <div class="tts-progress"><div class="tts-progress-bar" id="ttsProgressBar"></div></div>
+    <div class="tts-current-text" id="ttsCurrentText">O'qish uchun bo'lim tanlang...</div>
+  </div>
+  <button class="tts-main-btn" id="ttsMainBtn" onclick="toggleTtsPanel()" title="Ovoz bilan o'qish">🔊</button>
+</div>
 
-    <footer class="footer reveal" id="contact">
-      <div class="footer-copy">
-        <p>Ready to launch a striking digital brand with a refined front-end experience?</p>
-        <a class="button contact-btn" href="mailto:adam@example.com">Email Adam</a>
+<!-- ═══ NAV ═══ -->
+<nav id="mainNav">
+  <div class="nav-logo">구미호뎐 · <em>Nine Tailed</em></div>
+  <ul class="nav-links">
+    <li><a href="#synopsis">Syujet</a></li>
+    <li><a href="#characters">Qahramonlar</a></li>
+    <li><a href="#seasons">Mavsumlar</a></li>
+    <li><a href="#mythology">Afsona</a></li>
+    <li><a href="#reader">O'qish</a></li>
+    <li><a href="#watch">Ko'rish</a></li>
+  </ul>
+  <button class="nav-tts-btn" onclick="quickRead()">🔊 Ovozli o'qish</button>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Koreys fantastik dramasi</div>
+    <div class="hero-korean">구미호뎐 — Gumiho afsonasi</div>
+    <h1 class="hero-title">
+      Tale of<br>the <span class="nine">Nine</span><br><span class="tailed">Tailed</span>
+    </h1>
+    <div class="hero-sub">tvN • 2020 • 16 epizod</div>
+    <div class="hero-divider"><span>❖</span></div>
+    <p class="hero-desc">
+      Ming yillik gumiho — yo'qolgan sevgisi — va uni izlayotgan jasur ayol. 
+      Zamonaviy Seulda qadimiy afsona hayotga qaytadi.
+    </p>
+    <div class="hero-btns">
+      <a href="#synopsis" class="btn-primary">Batafsil o'qi</a>
+      <a href="#watch" class="btn-outline">Ko'rish ▶</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat">
+        <span class="hstat-num">7.9</span>
+        <span class="hstat-lbl">IMDB Reyting</span>
       </div>
-    </footer>
+      <div class="hstat">
+        <span class="hstat-num">16</span>
+        <span class="hstat-lbl">Epizod</span>
+      </div>
+      <div class="hstat">
+        <span class="hstat-num">2</span>
+        <span class="hstat-lbl">Mavsum</span>
+      </div>
+      <div class="hstat">
+        <span class="hstat-num">1000+</span>
+        <span class="hstat-lbl">Yil tarixi</span>
+      </div>
+    </div>
   </div>
 
-  <script>
-    const cursor = document.querySelector('.cursor');
-    const ring = document.querySelector('.cursor-ring');
-    const interactive = document.querySelectorAll('.button, .social-pill');
+  <div class="hero-right">
+    <div class="hero-bg-pattern"></div>
+    <div class="fox-illustration">
+      <div class="tails-deco t1">🦊</div>
+      <div class="tails-deco t2">🌙</div>
+      <div class="tails-deco t3">✨</div>
+      <div class="fox-circle">
+        <span class="fox-emoji-big">🦊</span>
+      </div>
+      <div class="hero-badge">
+        <span class="badge-num">⭐ 7.9</span>
+        <span class="badge-txt">IMDB reyting</span>
+      </div>
+    </div>
+  </div>
+</section>
 
-    document.addEventListener('mousemove', (event) => {
-      const { clientX: x, clientY: y } = event;
-      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      ring.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    });
+<!-- ═══ SYNOPSIS ═══ -->
+<section id="synopsis">
+  <div class="section-wrap">
+    <div class="reveal"><div class="sec-label">Syujet</div></div>
+    <h2 class="sec-title reveal">Ming Yillik <em>Sevgi</em><br>Qismati</h2>
 
-    interactive.forEach((item) => {
-      item.addEventListener('mouseenter', () => {
-        cursor.classList.add('cursor-active');
-        ring.classList.add('cursor-active');
-      });
-      item.addEventListener('mouseleave', () => {
-        cursor.classList.remove('cursor-active');
-        ring.classList.remove('cursor-active');
-      });
-    });
+    <div class="synopsis-grid">
+      <div class="syn-text reveal">
+        <p>
+          <strong>Lee Yeon</strong> — 1000 yildan ortiq umr ko'rgan gumiho (to'qqiz dumli tulki). U bir zamonlar Baekdudaegan tog'ining muqaddas ruhoniysi bo'lgan. Lekin inson ayol — <strong>Ah-eum</strong> — ga bo'lgan sevgisi uning hayotini butunlay o'zgartirib yuboradi.
+        </p>
+        <div class="syn-quote">
+          "Ming yil o'tdi. Lekin sevgi hech qachon o'lmaydi — u faqat qayta tug'iladi."
+        </div>
+        <p>
+          Zamonaviy Seulda inson qiyofasida yashayotgan Lee Yeon g'ayritabiiy mavjudotlarni yengib, sevgilisining qayta tug'ilishini izlaydi. Shu payt <strong>Nam Ji-ah</strong> — shahar afsonalari haqida ko'rsatuv tayyorlaydigan jasur TV produser — uni topib oladi.
+        </p>
+        <p>
+          Lekin ikki sevishganning orasida <strong>Lee Rang</strong> — yarim inson, yarim gumiho bo'lgan aka-uka — ham bor. U insonlarga nafrat bilan qaraydi va akasiga to'siq bo'lishga intiladi. Ammo uning ichida ham yashiringan og'riq bor...
+        </p>
+        <button class="read-btn" onclick="readSection('synopsis')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          Ovozda eshitish
+        </button>
+      </div>
 
-    const reveals = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.18 });
+      <div class="reveal reveal-delay-2">
+        <div class="info-card">
+          <div class="info-row">
+            <span class="info-key">Nomi</span>
+            <span class="info-val">Tale of the Nine Tailed<br><small style="color:var(--muted2)">구미호뎐</small></span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Janr</span>
+            <span class="info-val">Romantik Fantastika<br>Triller / Afsona</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Epizodlar</span>
+            <span class="info-val gold">16</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Davomiyligi</span>
+            <span class="info-val">~65 daqiqa / epizod</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Kanal</span>
+            <span class="info-val">tvN (Janubiy Koreya)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Efir yili</span>
+            <span class="info-val">2020 yil<br>7-oktabr — 3-dekabr</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Rejissyor</span>
+            <span class="info-val">Kang Shin-hyo</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">IMDB</span>
+            <span class="info-val gold">⭐ 7.9 / 10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    reveals.forEach((section) => observer.observe(section));
-  </script>
+<!-- ═══ CHARACTERS ═══ -->
+<section id="characters">
+  <div class="section-wrap">
+    <div class="reveal"><div class="sec-label">Personajlar</div></div>
+    <h2 class="sec-title reveal">Asosiy <em>Qahramonlar</em></h2>
+
+    <div class="chars-grid">
+      <div class="char-card reveal reveal-delay-1">
+        <div class="char-icon-wrap">🦊</div>
+        <div class="char-name">Lee Yeon</div>
+        <div class="char-actor">Lee Dong-wook · 이동욱</div>
+        <p class="char-desc">
+          1000 yillik gumiho va sobiq Baekdudaegan tog' ruhoniysi. Hozir Seul shahrida yashaydi, inson qiyofasida g'ayritabiiy mavjudotlarga qarshi kurashadi. Tashqi ko'rinishi sovuqqon bo'lsa-da, ichida chuqur va sadoqatli sevgi bor. U Ah-eumning qayta tug'ilishini asrlar davomida izlagan.
+        </p>
+        <span class="char-badge badge-hero">Bosh qahramon</span>
+        <br>
+        <button class="read-btn" onclick="readText('Lee Yeon — Ming yillik gumiho va sobiq tog ruhoniysi. Inson qiyofasida Seulda yashaydi, g ayritabiiy mavjudotlarga qarshi kurashadi. U o z sevgilisi Ah-eumning qayta tug ilishini asrlar davomida izlab kelmoqda.')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          Eshitish
+        </button>
+      </div>
+
+      <div class="char-card reveal reveal-delay-2">
+        <div class="char-icon-wrap">🎬</div>
+        <div class="char-name">Nam Ji-ah</div>
+        <div class="char-actor">Jo Bo-ah · 조보아</div>
+        <p class="char-desc">
+          Jasur va qat'iyatli TV produser. Shahar afsonalari haqida ko'rsatuv tayyorlaydi. Bolaligida ota-onasi sirli avtohalokatda yo'qolgan — shu sirni ochish uchun u hamma narsaga tayyor. Keyinchalik Ah-eumning qayta tug'ilishi ekanligi ma'lum bo'ladi.
+        </p>
+        <span class="char-badge badge-love">Sevgi qahramoni</span>
+        <br>
+        <button class="read-btn" onclick="readText('Nam Ji-ah — jasur va qat'iyatli TV produser. U shahar afsonalarini o'rganadi. Bolaligida ota-onasi sirli hodisada yo'qolgan. U aslida Lee Yeonning sevgilisi Ah-eumning qayta tug ilishi.')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          Eshitish
+        </button>
+      </div>
+
+      <div class="char-card reveal reveal-delay-3">
+        <div class="char-icon-wrap">🌑</div>
+        <div class="char-name">Lee Rang</div>
+        <div class="char-actor">Kim Bum · 김범</div>
+        <p class="char-desc">
+          Lee Yeonning yarim akasi. Yarim inson, yarim gumiho. Insonlarga chuqur nafrat bilan qaraydi, ularni aldaydi va hiyla bilan yo'ldан ozdiradi. Lekin bu nafratning ortida juda og'ir bolalik va yolg'izlik yashiringan. Uning ichki dunyosi dramatik.
+        </p>
+        <span class="char-badge badge-anti">Anti-qahramon</span>
+        <br>
+        <button class="read-btn" onclick="readText('Lee Rang — Lee Yeonning yarim akasi. Yarim inson, yarim gumiho. U insonlarga nafrat bilan qaraydi. Lekin uning bu nafrati juda og ir bolalik va yolg izlikdan kelib chiqqan.')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          Eshitish
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SEASONS ═══ -->
+<section id="seasons">
+  <div class="section-wrap">
+    <div class="reveal"><div class="sec-label">Mavsumlar</div></div>
+    <h2 class="sec-title reveal">Ikki <em>Mavsum</em>,<br>Bir Dunyo</h2>
+
+    <div class="seasons-layout">
+      <div class="season-card reveal">
+        <div class="season-n">I</div>
+        <span class="season-badge">1-mavsum • 2020</span>
+        <div class="season-title">Tale of the Nine Tailed<br><small style="font-size:0.8rem;color:var(--muted2);font-family:'Cormorant Garamond',serif;font-style:italic">구미호뎐</small></div>
+        <div class="season-year">tvN • 7-oktabr – 3-dekabr 2020</div>
+        <p class="season-desc">
+          Lee Yeon va Nam Ji-ah o'rtasidagi sevgi hikoyasi. Zamonaviy Seulda qadimiy afsonalar, g'ayritabiiy mavjudotlar va ming yillik muhabat qayta uyg'onadi. 16 ta epizod, har biri taxminan 65 daqiqa davom etadi. Syujet juda silliq, dramatik va his-tuyg'uga boy.
+        </p>
+        <div class="season-meta">
+          <div class="s-meta-item">
+            <span class="s-meta-key">Epizod</span>
+            <span class="s-meta-val">16 ta</span>
+          </div>
+          <div class="s-meta-item">
+            <span class="s-meta-key">IMDB</span>
+            <span class="s-meta-val">⭐ 7.9</span>
+          </div>
+          <div class="s-meta-item">
+            <span class="s-meta-key">Platform</span>
+            <span class="s-meta-val">Netflix / Viki</span>
+          </div>
+        </div>
+        <button class="read-btn" style="margin-top:1.2rem" onclick="readSection('seasons')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+          Eshitish
+        </button>
+      </div>
+
+      <div class="season-card reveal reveal-delay-2">
+        <div class="season-n">II</div>
+        <span class="season-badge" style="background:var(--red)">2-mavsum • 2023</span>
+        <div class="season-title">Tale of the Nine Tailed 1938<br><small style="font-size:0.8rem;color:var(--muted2);font-family:'Cormorant Garamond',serif;font-style:italic">구미호뎐 1938</small></div>
+        <div class="season-year">tvN • 6-may – 11-iyun 2023</div>
+        <p class="season-desc">
+          Lee Yeon tasodifan 1938-yilga — yaponlar bosqini davriga — tushib qoladi. U o'sha davrdagi Lee Rang va yangi qahramon Ryu Hong-joo bilan uchrashadi. Tarix, afsona va kurash bir-biriga qo'shilib ketadi. Bu mavsum 1-mavsumga prequel hisoblanadi.
+        </p>
+        <div class="season-meta">
+          <div class="s-meta-item">
+            <span class="s-meta-key">Epizod</span>
+            <span class="s-meta-val">12 ta</span>
+          </div>
+          <div class="s-meta-item">
+            <span class="s-meta-key">Davr</span>
+            <span class="s-meta-val">1938-yil</span>
+          </div>
+          <div class="s-meta-item">
+            <span class="s-meta-key">Platform</span>
+            <span class="s-meta-val">Amazon Prime</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MYTHOLOGY ═══ -->
+<section id="mythology">
+  <div class="section-wrap">
+    <div class="reveal"><div class="sec-label">Folklor va Afsona</div></div>
+    <h2 class="sec-title reveal">Gumiho — <em>To'qqiz Dumli</em> Tulki</h2>
+    <p class="myth-intro reveal">
+      Koreya, Xitoy va Yaponiya xalq folklorida mashhur bo'lgan afsonaviy mavjudot. 
+      Drama aynan shu qadimiy afsonaga asoslanib yaratilgan.
+    </p>
+    <button class="read-btn reveal" onclick="readSection('mythology')" style="margin-bottom:2rem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      Afsonani eshitish
+    </button>
+
+    <div class="myth-grid reveal">
+      <div class="myth-item">
+        <span class="myth-icon">🦊</span>
+        <div class="myth-title">Gumiho nima?</div>
+        <p class="myth-text">Koreya folklorida gumiho — 100 yil yashagan tulki bo'lib, inson qiyofasini olish qobiliyatiga ega. Yoshi oshgani sayin dum soni ko'payadi, eng kuchlisi 9 dumli bo'ladi. Odatda ayol qiyofasida tasvirlanadi.</p>
+      </div>
+      <div class="myth-item">
+        <span class="myth-icon">💎</span>
+        <div class="myth-title">Sehr bonchugi</div>
+        <p class="myth-text">"Yeowoo guseul" — gumiho sehrining asosi bo'lgan sehr bonchugi. Bu bonchuk orqali gumiho inson bilan his-tuyg'u va bilim almashishi mumkin. Dramada bu bonchuk markaziy ramzlardan biri.</p>
+      </div>
+      <div class="myth-item">
+        <span class="myth-icon">🌙</span>
+        <div class="myth-title">Inson bo'lish yo'li</div>
+        <p class="myth-text">An'anaviy afsonaga ko'ra, gumiho ming yil yashab, 1000 ta inson jigarini esa olsa, to'liq inson bo'lishi mumkin. Drama bu afsonani yangicha, romantik nuqtai nazardan talqin qiladi.</p>
+      </div>
+      <div class="myth-item">
+        <span class="myth-icon">⛰️</span>
+        <div class="myth-title">Baekdudaegan</div>
+        <p class="myth-text">Koreya yarimo'rolining tog' tizimi — madaniy va ma'naviy jihatdan muqaddas hisoblanadi. Dramada Lee Yeon aynan shu tog'ning sobiq ruhoniysi. Baekdu tog'i koreyslar uchun milliy ramzdir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FULL TEXT READER ═══ -->
+<section id="reader">
+  <div class="section-wrap">
+    <div class="reveal"><div class="sec-label">To'liq O'qish</div></div>
+    <h2 class="sec-title reveal">Drama Haqida <em>To'liq Ma'lumot</em></h2>
+    <p class="reveal" style="color:var(--muted);font-size:1.1rem;margin-bottom:2rem;">Ko'zi ojizlar va qulay o'qish uchun — barcha matnni bu yerda topasiz.</p>
+
+    <div class="reader-toolbar reveal">
+      <span>Shrift:</span>
+      <button class="font-btn" onclick="setFont('small')">A-</button>
+      <button class="font-btn active" onclick="setFont('normal')">A</button>
+      <button class="font-btn" onclick="setFont('large')">A+</button>
+      <button class="font-btn" onclick="setFont('xlarge')">A++</button>
+      <span style="margin-left:auto">|</span>
+      <button class="font-btn" onclick="readSection('fulltext')">🔊 Ovozda eshitish</button>
+      <button class="font-btn" onclick="ttsStop()">⏹ To'xtat</button>
+    </div>
+
+    <div class="reader-content reveal" id="fullTextContent">
+      <h3>Drama haqida umumiy ma'lumot</h3>
+      <p>
+        <strong>Tale of the Nine Tailed</strong> — 2020-yilda Janubiy Koreya telekanali tvN da efirga uzatilgan romantik fantastik drama. Koreys tilida "Gumiho-dyeon" deb ataladi. Drama 7-oktabrdan 3-dekabrgacha har chorshanba va payshanba kunlari namoyish etilgan, jami 16 epizod.
+      </p>
+      <p>
+        Drama baş rollarda <strong>Lee Dong-wook</strong>, <strong>Jo Bo-ah</strong> va <strong>Kim Bum</strong> kabi mashhur koreys aktyorlari qatnashadi. Rejissyor Kang Shin-hyo tomonidan suratga olingan bu drama IMDB da 7.9 ball olgan.
+      </p>
+
+      <h3>Asosiy syujet</h3>
+      <p>
+        Lee Yeon — 1000 yildan ortiq umr ko'rgan gumiho, ya'ni to'qqiz dumli tulki. U bir zamonlar Baekdudaegan tog'ining muqaddas ruhoniysi bo'lgan. Lekin inson ayol Ah-eumga bo'lgan sevgisi tufayli u hamma narsadan voz kechadi.
+      </p>
+      <p>
+        Ah-eum vafot etgach, Lee Yeon asrlar davomida sevgilisining qayta tug'ilishini izlaydi. Hozir esa zamonaviy Seul shahrida inson qiyofasida yashaydi, g'ayritabiiy mavjudotlarga qarshi kurashadi va Narigi dunyoning immigratsiya idorasiga ham xizmat qiladi.
+      </p>
+      <p>
+        Nam Ji-ah shahar afsonalari haqida ko'rsatuv tayyorlaydigan jasur TV produserdir. Bolaligida ota-onasi sirli avtohalokatda yo'qolgan — shu sirni ochish uchun u hamma narsaga tayyor. Bir kuni u haqiqiy gumiho haqida xabar eshitadi va Lee Yeonni izlay boshlaydi.
+      </p>
+      <p>
+        Lee Rang — Lee Yeonning yarim akasi. Yarim inson, yarim gumiho bo'lgan bu qahramon insonlarga chuqur nafrat bilan qaraydi. U odamlarni o'z faloniga tortadi, ularning orzularini bajarishga va'da beradi, lekin oxirida aldaydi. Lekin uning nafrati ortida juda og'ir bolalik va yolg'izlik yashiringan.
+      </p>
+      <p>
+        Dramatik voqealar rivojlanib borgan sayin ma'lum bo'ladiki, Nam Ji-ah aslida Lee Yeonning sevgilisi Ah-eumning qayta tug'ilishi ekan. Ularning sevgisi yana bir bor sinov ostiga tushadi — bu safar Imoogi degan g'ayritabiiy yovuz kuch ham aralashadi.
+      </p>
+
+      <h3>Gumiho afsonasi haqida</h3>
+      <p>
+        Koreya, Xitoy va Yaponiya folklorida gumiho — to'qqiz dumli tulki — afsonaviy mavjudot hisoblanadi. U 100 yil yashagach inson qiyofasini olish qobiliyatiga ega bo'ladi. Yoshi oshgani sayin dum soni ko'payib, 9 ta dumga yetganda eng kuchli bo'ladi.
+      </p>
+      <p>
+        An'anaviy afsonada gumiho odatda ayol qiyofasida bo'lib, erkakларni yo'ldan ozdiradi. Lekin bu dramada bu obrazni erkak qahramon egallagan — bu o'ta original yondashuv.
+      </p>
+      <p>
+        "Yeowoo guseul" — sehr bonchugi — gumiho kuchining ramzi. Bu bonchuk orqali gumiho inson bilan his-tuyg'ularni almashishi mumkin. Drama davomida bu bonchuk muhim o'rin tutadi.
+      </p>
+
+      <h3>2-mavsum: Tale of the Nine Tailed 1938</h3>
+      <p>
+        2023-yil 6-mayda efirga chiqqan ikkinchi mavsum — birinchi mavsumning prequelidir. Lee Yeon tasodifan 1938-yilga tushib qoladi. Bu — Yaponiya Koreyani bosib olgan davr.
+      </p>
+      <p>
+        O'sha davrda Lee Rang va yangi qahramon Ryu Hong-joo bilan uchrashgan Lee Yeon yangi sarguzashtlarga duchor bo'ladi. Tarix va afsona bir-biriga qo'shilib ketadi. Bu mavsum ham Lee Dong-wook va Kim Bum qatnashadilar, yangi aktrisalar esa Kim So-yeon va Ryu Kyung-soo.
+      </p>
+
+      <h3>Qaerda ko'rish mumkin?</h3>
+      <p>
+        Dramanin birinchi mavsamini <strong>Netflix</strong> va <strong>Viki (Rakuten)</strong> platformalarida inglizcha subtitr bilan tomosha qilish mumkin. Ikkinchi mavsum esa <strong>Amazon Prime Video</strong> da mavjud. O'zbekcha tarjimani maxsus internet resurslarda topish mumkin.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WATCH ═══ -->
+<section id="watch">
+  <div class="section-wrap">
+    <div class="sec-label reveal">Platformalar</div>
+    <h2 class="sec-title reveal">Qaerda <em>Ko'rish</em> Mumkin?</h2>
+    <p class="watch-sub reveal">Qulay platformalardan birini tanlang</p>
+
+    <div class="platforms-grid reveal">
+      <div class="platform-card">
+        <span class="platform-icon">🎬</span>
+        <div class="platform-name">Netflix</div>
+      </div>
+      <div class="platform-card">
+        <span class="platform-icon">📺</span>
+        <div class="platform-name">Viki / Rakuten</div>
+      </div>
+      <div class="platform-card">
+        <span class="platform-icon">🟠</span>
+        <div class="platform-name">Amazon Prime</div>
+      </div>
+      <div class="platform-card">
+        <span class="platform-icon">🇰🇷</span>
+        <div class="platform-name">TVING</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-logo">구미호뎐 · Tale of the Nine Tailed</div>
+  <p class="footer-note">© tvN 2020–2023 · Bu sahifa faqat ma'lumot maqsadida · Ovozli o'qish xususiyati mavjud</p>
+</footer>
+
+<script>
+// ─── TEXT-TO-SPEECH ENGINE ───────────────────────────────
+
+const SECTIONS = {
+  synopsis: `Syujet haqida. Lee Yeon — ming yildan ortiq umr ko'rgan gumiho, ya'ni to'qqiz dumli tulki. U bir zamonlar Baekdudaegan tog'ining muqaddas ruhoniysi bo'lgan. Inson ayol Ah-eumga bo'lgan sevgisi uning hayotini butunlay o'zgartirdi. Hozir zamonaviy Seulda yashayotgan Lee Yeon sevgilisining qayta tug'ilishini izlaydi. Nam Ji-ah — shahar afsonalari haqida ko'rsatuv tayyorlaydigan jasur TV produser. Bolaligida ota-onasi sirli hodisada yo'qolgan. Lee Rang — Lee Yeonning yarim akasi. Yarim inson, yarim gumiho. Insonlarga nafrat bilan qaraydi. Lekin uning ichida ham chuqur og'riq yashiringan.`,
+  
+  characters: `Asosiy qahramonlar. Birinchi qahramon — Lee Yeon. Aktyor Lee Dong-wook. U ming yillik gumiho va sobiq Baekdudaegan tog' ruhoniysi. Tashqi ko'rinishi sovuqqon, lekin ichida chuqur sevgi bor. U sevgilisi Ah-eumning qayta tug'ilishini asrlar davomida izlab kelmoqda. Ikkinchi qahramon — Nam Ji-ah. Aktris Jo Bo-ah. Jasur va qat'iyatli TV produser. Shahar afsonalarini o'rganadi. Aslida Lee Yeonning sevgilisi Ah-eumning qayta tug'ilishi. Uchinchi qahramon — Lee Rang. Aktyor Kim Bum. Lee Yeonning yarim akasi. Yarim inson, yarim gumiho. Insonlarga nafrat bilan qaraydi, lekin bu nafrat ortida juda og'ir bolalik yashiringan.`,
+  
+  seasons: `Mavsumlar haqida. Birinchi mavsum — Tale of the Nine Tailed. Koreys tilida Gumiho-dyeon. 2020-yilda tvN kanalida efirga uzatilgan. 7-oktabrdan 3-dekabrgacha, jami 16 epizod. IMDB da 7.9 ball. Lee Yeon va Nam Ji-ah o'rtasidagi sevgi hikoyasi. Zamonaviy Seulda qadimiy afsonalar qayta uyg'onadi. Netflix va Viki da tomosha qilish mumkin. Ikkinchi mavsum — Tale of the Nine Tailed 1938. 2023-yil 6-mayda efirga chiqqan. Lee Yeon tasodifan 1938-yilga — yaponlar bosqini davriga — tushib qoladi. U o'sha davrdagi Lee Rang bilan uchrashadilar. Amazon Prime Video da mavjud.`,
+  
+  mythology: `Gumiho afsonasi haqida. Koreya, Xitoy va Yaponiya folklorida gumiho — to'qqiz dumli tulki — afsonaviy mavjudot hisoblanadi. U yuz yil yashagach inson qiyofasini olish qobiliyatiga ega bo'ladi. Yoshi oshgani sayin dum soni ko'payib, to'qqiz ta dumga yetganda eng kuchli bo'ladi. An'anaviy afsonada gumiho odatda ayol qiyofasida bo'lib, erkakларni aldaydi. Lekin bu dramada bu obrazni erkak qahramon egallagan. "Yeowoo guseul" — sehr bonchugi — gumiho kuchining ramzi. Bu bonchuk orqali gumiho inson bilan his-tuyg'ularni almashishi mumkin. Baekdudaegan — Koreya yarimo'rolining muqaddas tog' tizimi. Dramada Lee Yeon aynan shu tog'ning sobiq ruhoniysi.`,
+  
+  fulltext: '', // Will be filled from DOM
+  all: '' // Will be combined
+};
+
+let currentUtterance = null;
+let isPaused = false;
+let ttsWords = [];
+let currentWordIndex = 0;
+
+function getFullText() {
+  const el = document.getElementById('fullTextContent');
+  return el ? el.innerText : '';
+}
+
+function getAllText() {
+  return Object.values(SECTIONS).filter(Boolean).join('. ');
+}
+
+function toggleTtsPanel() {
+  const panel = document.getElementById('ttsPanel');
+  panel.classList.toggle('open');
+}
+
+function readText(text) {
+  stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'uz-UZ';
+  const rate = parseFloat(document.getElementById('ttsSpeed').value);
+  utterance.rate = rate;
+  utterance.pitch = 1.05;
+
+  document.getElementById('ttsCurrentText').textContent = text.substring(0, 80) + '...';
+  document.getElementById('ttsMainBtn').classList.add('speaking');
+
+  // Try to find Uzbek voice, fallback to any
+  const voices = speechSynthesis.getVoices();
+  const uzVoice = voices.find(v => v.lang.startsWith('uz')) ||
+                  voices.find(v => v.lang.startsWith('ru')) ||
+                  voices.find(v => v.lang.startsWith('tr')) ||
+                  voices[0];
+  if (uzVoice) utterance.voice = uzVoice;
+
+  utterance.onend = () => {
+    document.getElementById('ttsMainBtn').classList.remove('speaking');
+    document.getElementById('ttsProgressBar').style.width = '100%';
+    setTimeout(() => document.getElementById('ttsProgressBar').style.width = '0%', 1000);
+    document.getElementById('ttsCurrentText').textContent = 'O\'qish tugadi ✓';
+    // Reset active read buttons
+    document.querySelectorAll('.read-btn.reading').forEach(b => b.classList.remove('reading'));
+  };
+
+  // Progress simulation
+  const totalTime = (text.length / 8) * (1 / parseFloat(document.getElementById('ttsSpeed').value)) * 1000;
+  const start = Date.now();
+  const prog = setInterval(() => {
+    const elapsed = Date.now() - start;
+    const pct = Math.min((elapsed / totalTime) * 100, 95);
+    document.getElementById('ttsProgressBar').style.width = pct + '%';
+    if (!speechSynthesis.speaking) clearInterval(prog);
+  }, 200);
+
+  currentUtterance = utterance;
+  isPaused = false;
+  speechSynthesis.speak(utterance);
+}
+
+function readSection(sectionId) {
+  const panel = document.getElementById('ttsPanel');
+  panel.classList.add('open');
+  document.getElementById('ttsSectionSelect').value = sectionId;
+
+  let text = '';
+  if (sectionId === 'fulltext') {
+    text = getFullText();
+  } else if (sectionId === 'all') {
+    text = Object.entries(SECTIONS)
+      .filter(([k]) => k !== 'all' && k !== 'fulltext')
+      .map(([,v]) => v).join(' ');
+  } else {
+    text = SECTIONS[sectionId] || '';
+  }
+
+  if (text) readText(text);
+
+  // Highlight the section
+  const el = document.getElementById(sectionId);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function ttsPlay() {
+  const section = document.getElementById('ttsSectionSelect').value;
+  if (isPaused && speechSynthesis.paused) {
+    speechSynthesis.resume();
+    isPaused = false;
+    document.getElementById('ttsPlayBtn').classList.add('active');
+    document.getElementById('ttsMainBtn').classList.add('speaking');
+    return;
+  }
+  readSection(section);
+  document.getElementById('ttsPlayBtn').classList.add('active');
+}
+
+function ttsPause() {
+  if (speechSynthesis.speaking && !speechSynthesis.paused) {
+    speechSynthesis.pause();
+    isPaused = true;
+    document.getElementById('ttsMainBtn').classList.remove('speaking');
+    document.getElementById('ttsPlayBtn').classList.remove('active');
+    document.getElementById('ttsPauseBtn').classList.add('active');
+  }
+}
+
+function ttsStop() {
+  stopSpeech();
+  document.getElementById('ttsCurrentText').textContent = 'O\'qish to\'xtatildi.';
+  document.getElementById('ttsProgressBar').style.width = '0%';
+}
+
+function stopSpeech() {
+  speechSynthesis.cancel();
+  isPaused = false;
+  document.getElementById('ttsMainBtn').classList.remove('speaking');
+  document.getElementById('ttsPlayBtn').classList.remove('active');
+  document.getElementById('ttsPauseBtn').classList.remove('active');
+  document.querySelectorAll('.read-btn.reading').forEach(b => b.classList.remove('reading'));
+}
+
+function quickRead() {
+  const panel = document.getElementById('ttsPanel');
+  panel.classList.add('open');
+  // Read hero text
+  readText('Tale of the Nine Tailed — koreys fantastik dramasi. 2020-yilda tvN kanalida efirga uzatilgan. Lee Yeon — ming yillik gumiho. U o\'z yo\'qolgan sevgilisini izlaydi. Nam Ji-ah — jasur TV produser. Lee Rang — aka-uka. Bu drama muhabbat, sehr va qayta tug\'ilish haqida. IMDB da 7.9 ball olgan. Netflix va Viki da ko\'rish mumkin.');
+}
+
+// Speed control
+document.getElementById('ttsSpeed').addEventListener('input', function() {
+  document.getElementById('ttsSpeedLabel').textContent = this.value + '×';
+  if (currentUtterance && speechSynthesis.speaking) {
+    stopSpeech();
+  }
+});
+
+// Load voices
+window.speechSynthesis.onvoiceschanged = function() {
+  // voices loaded
+};
+
+// ─── SCROLL EFFECTS ───────────────────────────────────────
+
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+// Nav scroll
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('mainNav');
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ─── FONT SIZE ────────────────────────────────────────────
+
+function setFont(size) {
+  const el = document.getElementById('fullTextContent');
+  const sizes = { small: '0.95rem', normal: '1.15rem', large: '1.35rem', xlarge: '1.6rem' };
+  el.style.fontSize = sizes[size] || '1.15rem';
+  document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ─── HERO PARTICLES ───────────────────────────────────────
+
+// Subtle sparkles
+(function() {
+  const hero = document.getElementById('hero');
+  if (!hero) return;
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('div');
+    s.style.cssText = `
+      position:absolute;
+      width:${Math.random()*3+1}px;
+      height:${Math.random()*3+1}px;
+      background:var(--gold2);
+      border-radius:50%;
+      top:${Math.random()*100}%;
+      left:${Math.random()*50}%;
+      opacity:0;
+      animation:sparkle ${Math.random()*4+3}s ease-in-out ${Math.random()*5}s infinite;
+      pointer-events:none;
+      z-index:1;
+    `;
+    hero.appendChild(s);
+  }
+})();
+
+const style2 = document.createElement('style');
+style2.textContent = `
+@keyframes sparkle {
+  0%,100%{opacity:0;transform:scale(0.5)translateY(0)}
+  50%{opacity:0.6;transform:scale(1.2)translateY(-15px)}
+}`;
+document.head.appendChild(style2);
+</script>
 </body>
 </html>
